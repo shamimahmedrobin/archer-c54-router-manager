@@ -105,7 +105,7 @@ describe('ArcherC54Client stub', () => {
       seen.push(`${init?.method ?? 'GET'} ${url}`);
       return new Response('<html></html>', {
         status: 200,
-        headers: { server: 'demo' },
+        headers: { server: 'test-server' },
       });
     }) as typeof fetch;
     const probeClient = new ArcherC54Client(

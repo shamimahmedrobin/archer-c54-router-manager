@@ -17,7 +17,7 @@ describe('feature catalog', () => {
     for (const f of FEATURES) {
       expect(['router', 'app', 'verify']).toContain(f.source);
       expect(['low', 'medium', 'high', 'destructive']).toContain(f.risk);
-      expect(['demo', 'protocol-verify', 'planned']).toContain(f.status);
+      expect(['app-ready', 'protocol-verify', 'planned']).toContain(f.status);
       expect(f.title.length).toBeGreaterThan(0);
       expect(f.notes.length).toBeGreaterThan(0);
     }
