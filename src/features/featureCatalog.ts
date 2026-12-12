@@ -27,15 +27,15 @@ export interface Feature {
 
 /**
  * The agreed scope: all 26 features Shamim chose on 2026-12-12.
- * Status reflects reality today: the app shell and mock client demonstrate
- * the flows, but no router write is enabled until the C54 protocol is
+ * Status reflects reality today: the connection/setup flow is real, but
+ * no router session or write is enabled until the C54 protocol is
  * verified read-only against his actual firmware.
  */
 export const FEATURES: Feature[] = [
-  { id: 'secure-login', number: 1, title: 'Secure login, router detection, PIN/biometric lock', category: 'Dashboard & Devices', source: 'app', risk: 'medium', status: 'demo', notes: 'Password lives only in expo-secure-store; biometric gate via expo-local-authentication.' },
+  { id: 'secure-login', number: 1, title: 'Secure login, router detection, PIN/biometric lock', category: 'Dashboard & Devices', source: 'app', risk: 'medium', status: 'app-ready', notes: 'Host probe + password saved only in expo-secure-store; actual login waits on protocol verification.' },
   { id: 'live-dashboard', number: 2, title: 'Live dashboard: internet state, WAN IP, connection type, firmware', category: 'Dashboard & Devices', source: 'router', risk: 'low', status: 'protocol-verify', notes: 'Read-only; first capability to verify during protocol discovery.' },
   { id: 'connected-devices', number: 3, title: 'Connected devices: name, IP, MAC, band/LAN, connected time', category: 'Dashboard & Devices', source: 'router', risk: 'low', status: 'protocol-verify', notes: 'Read-only device list from the firmware.' },
-  { id: 'device-identity', number: 4, title: 'Device identity: custom name, icon, owner/group', category: 'Dashboard & Devices', source: 'app', risk: 'low', status: 'demo', notes: 'Stored locally on the phone, keyed by MAC.' },
+  { id: 'device-identity', number: 4, title: 'Device identity: custom name, icon, owner/group', category: 'Dashboard & Devices', source: 'app', risk: 'low', status: 'planned', notes: 'Stored locally on the phone, keyed by MAC; needs the verified device list first.' },
   { id: 'device-alerts-history', number: 5, title: 'New/unknown device alerts and join/leave history', category: 'Dashboard & Devices', source: 'app', risk: 'low', status: 'planned', notes: 'Needs periodic polling; reliable only while the app or a home agent runs.' },
   { id: 'reboot', number: 6, title: 'Router reboot with confirmation', category: 'Dashboard & Devices', source: 'router', risk: 'destructive', status: 'protocol-verify', notes: 'Always requires explicit confirmation; expect a temporary outage.' },
   { id: 'main-wifi-settings', number: 7, title: 'Main Wi-Fi settings for 2.4 GHz and 5 GHz', category: 'Wi-Fi', source: 'router', risk: 'high', status: 'protocol-verify', notes: 'Changing SSID/password disconnects clients; snapshot + confirm required.' },
@@ -55,7 +55,7 @@ export const FEATURES: Feature[] = [
   { id: 'iptv-vlan', number: 21, title: 'IPTV/VLAN and IGMP settings', category: 'Advanced Network', source: 'router', risk: 'destructive', status: 'protocol-verify', notes: 'Wrong VLAN tags can break the WAN; last write feature to enable.' },
   { id: 'speed-ping-tests', number: 22, title: 'Speed and ping tests with history', category: 'Smart Features', source: 'app', risk: 'low', status: 'planned', notes: 'Measured from the phone, clearly labelled as such.' },
   { id: 'outage-log', number: 23, title: 'Internet outage log', category: 'Smart Features', source: 'app', risk: 'low', status: 'planned', notes: 'Built from polling history; gaps when the app is closed are shown honestly.' },
-  { id: 'backup-change-log', number: 24, title: 'Backup snapshots and change log', category: 'Smart Features', source: 'app', risk: 'low', status: 'demo', notes: 'Snapshot types + safety hooks exist; restore depends on verified writes.' },
+  { id: 'backup-change-log', number: 24, title: 'Backup snapshots and change log', category: 'Smart Features', source: 'app', risk: 'low', status: 'planned', notes: 'Snapshot types + safety hooks exist; snapshots need verified reads, restore needs verified writes.' },
   { id: 'automation-rules', number: 25, title: 'Automation rules', category: 'Smart Features', source: 'app', risk: 'high', status: 'planned', notes: 'Runs only while the app/home agent is alive; never silently.' },
   { id: 'remote-access-multi-router', number: 26, title: 'Remote access through private VPN and multi-router profiles', category: 'Smart Features', source: 'app', risk: 'high', status: 'planned', notes: 'Tailscale/VPN only. The admin UI is never exposed to the internet.' },
 ];
