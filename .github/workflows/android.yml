@@ -1,0 +1,123 @@
+name: Android APK
+
+# Every push to main (and every manual run) builds a fresh Android APK with
+# a new version and publishes it as a GitHub Release:
+#   versionCode = 1000 + github.run_number
+#   versionName = <major.minor from package.json>.<github.run_number>
+# e.g. package.json 0.1.0, run 1 -> v0.1.1 (code 1001), run 2 -> v0.1.2.
+# No version-bump commit is made, so this workflow cannot loop on itself.
+# Re-running the same run reuses its version and replaces the release assets.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Compute app version
+        id: version
+        run: |
+          node scripts/version.cjs --ci "${{ github.run_number }}" >> "$GITHUB_ENV"
+          node scripts/version.cjs --ci "${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+      - name: Generate Android project (Expo prebuild)
+        env:
+          CI: "1"
+          APP_VERSION_NAME: ${{ steps.version.outputs.version_name }}
+          APP_VERSION_CODE: ${{ steps.version.outputs.version_code }}
+        run: npx expo prebuild --platform android --clean --no-install
+
+      - name: Build release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Rename APK and create checksum
+        run: |
+          APK="ArcherC54Manager-v${APP_VERSION_NAME}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$APK"
+          sha256sum "$APK" > "$APK.sha256"
+          ls -lh "$APK" "$APK.sha256"
+          cat "$APK.sha256"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ArcherC54Manager-v${{ steps.version.outputs.version_name }}
+          path: |
+            ArcherC54Manager-v${{ steps.version.outputs.version_name }}.apk
+            ArcherC54Manager-v${{ steps.version.outputs.version_name }}.apk.sha256
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+        run: |
+          APK="ArcherC54Manager-v${VERSION_NAME}.apk"
+          cat > release-notes.md <<EOF
+          ## Archer C54 Manager v${VERSION_NAME}
+
+          - **Version:** ${VERSION_NAME} (versionCode ${VERSION_CODE})
+          - **Commit:** ${GITHUB_SHA}
+          - **Build:** GitHub Actions run ${{ github.run_number }} — every update build gets a new version automatically.
+
+          ### Install
+          Download \`${APK}\` below and install it on Android. Verify the download with the attached \`.sha256\` checksum file if you like.
+
+          ### Current state
+          - No fictional data: the app shows only real connection state and honest empty states.
+          - Router protocol is **not verified yet**: you can check whether the router page answers on your LAN and save the admin password in the phone's secure store, but login and settings stay locked until the protocol is verified read-only against the real Archer C54 firmware.
+          - All 26 agreed features remain in scope; see docs/FEATURES.md in the repository for per-feature status.
+
+          ### Signing note
+          This APK is signed with the default debug keystore that Expo/Gradle generates, because no release keystore secret is configured yet. It installs fine for personal use, and updates keep working as long as the signing key stays the same. Before any public distribution, add a real release keystore via GitHub Actions secrets and switch the signing config — note that changing the signing key later requires uninstalling the old app first.
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists (re-run); replacing assets."
+            gh release upload "$TAG" "$APK" "$APK.sha256" --clobber
+            gh release edit "$TAG" --title "Archer C54 Manager v${VERSION_NAME}" --notes-file release-notes.md --latest || true
+          else
+            gh release create "$TAG" "$APK" "$APK.sha256" \
+              --title "Archer C54 Manager v${VERSION_NAME}" \
+              --notes-file release-notes.md \
+              --target "$GITHUB_SHA" \
+              --latest
+          fi
