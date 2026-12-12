@@ -22,8 +22,8 @@ export type CapabilitySource =
   | 'verify';
 
 export type ImplementationStatus =
-  /** Works today against the mock client / demo data. */
-  | 'demo'
+  /** App-side part is built and usable today (no router session needed). */
+  | 'app-ready'
   /** UI + domain ready; waiting on protocol verification. */
   | 'protocol-verify'
   /** Designed, not yet built. */
@@ -83,7 +83,7 @@ export interface WifiSettings {
   band: '2.4GHz' | '5GHz';
   enabled: boolean;
   ssid: string;
-  /** Never populated from demo data; only after a verified read. */
+  /** Only populated after a verified read from the real router. */
   passwordSet: boolean;
   security: 'WPA3' | 'WPA2/WPA3' | 'WPA2' | 'WPA/WPA2' | 'open' | 'unknown';
   channel: number | 'auto';
