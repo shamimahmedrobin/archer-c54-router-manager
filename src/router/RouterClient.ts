@@ -22,8 +22,7 @@ import type {
 import type { SafetyContext } from './safety';
 
 /**
- * The contract every router backend implements: the mock (demo data), and —
- * once verified — the real Archer C54 protocol adapter.
+ * The contract the Archer C54 protocol adapter implements.
  *
  * TP-Link publishes no official local API for the Archer C54, so the real
  * adapter must be built from the web-management protocol observed on the
@@ -32,7 +31,7 @@ import type { SafetyContext } from './safety';
  * policy in ./safety.
  */
 export interface RouterClient {
-  readonly kind: 'mock' | 'archer-c54';
+  readonly kind: 'archer-c54';
   readonly profile: RouterProfile;
   readonly safety: SafetyContext;
 
