@@ -3,19 +3,28 @@
 Scope is fixed: **all 26 features** ([docs/FEATURES.md](docs/FEATURES.md)).
 The order below is about safety and verification, not about cutting scope.
 
-## Milestone 0 — Scaffold (this commit) ✅
+## Milestone 0 — Scaffold ✅
 - Expo SDK 58 / React Native / TypeScript app shell, 6 tabs, dark theme.
 - Domain model, 26-feature catalog, `RouterClient` contract.
-- Mock client with demo data; real client as a safe stub + LAN probe.
 - Safety policy, secure credentials, biometric gate, local notifications.
-- Vitest suites: catalog completeness, safety policy, mock client.
+- Vitest suites: catalog completeness, safety policy, versioning.
+
+## Milestone 0.5 — Real connection UI + automatic APK releases ✅
+- No fictional data: real setup flow (router host, secure password save,
+  unauthenticated LAN probe) and honest empty states everywhere else.
+- GitHub Actions (`.github/workflows/android.yml`) builds the Android APK
+  on every push to `main` and publishes a GitHub Release with a new
+  automatic version (`versionName = <major.minor>.<run number>`,
+  `versionCode = 1000 + run number`) plus a SHA256 checksum.
+- Signing currently uses the default debug keystore; add a release
+  keystore via Actions secrets before any public distribution.
 
 ## Milestone 1 — Protocol discovery, read-only
 - Complete Phase 0–2 of [docs/PROTOCOL_DISCOVERY.md](docs/PROTOCOL_DISCOVERY.md)
   on the owner's unit: identify hardware/firmware, observe login + reads,
   implement login/logout and read capabilities one by one.
-- Dashboard (2) and connected devices (3) show real data; demo banner goes
-  away per verified capability.
+- Dashboard (2) and connected devices (3) start showing real data as each
+  capability is verified; empty states retire per verified capability.
 - Local storage (expo-sqlite): device identities (4), join/leave history and
   unknown-device alerts (5), outage log (23).
 
@@ -41,4 +50,4 @@ The order below is about safety and verification, not about cutting scope.
 ## Ongoing
 - Keep tests green (`npm test`, `npm run typecheck`) on every change.
 - Update feature status in the catalog + docs/FEATURES.md as each capability
-  is verified; never claim a capability the firmware has not demonstrated.
+  is verified; never claim a capability the firmware has not shown.
