@@ -14,13 +14,21 @@ aspirations; the scaffold already enforces the ones marked **[enforced]**.
   the device credential (`expo-local-authentication`); if biometrics are
   unavailable the app falls back to its PIN flow, never to "no lock".
 - Wi-Fi/guest passwords are shown only when the user explicitly reveals them
-  after authentication; demo data never contains real passwords.
+  after authentication. The app contains no fictional data and invents no
+  router values.
 
 ## Network exposure
 
 - The app talks to the router only over the home LAN or a private VPN
   (Tailscale-style). The router admin interface must **never** be port-
   forwarded or otherwise exposed to the internet. **[policy]**
+- Android cleartext traffic is enabled (`android:usesCleartextTraffic`,
+  set by `plugins/withCleartextTraffic.js` during prebuild) for one
+  reason: the C54 management page is plain HTTP on the LAN, and the probe
+  (later, the verified protocol) cannot reach it otherwise. The app only
+  ever speaks HTTP to the user-entered LAN/VPN router host — never to an
+  internet address — and it sends no credentials at all until the login
+  protocol is verified. **[enforced: app.config.js + ArcherC54Client]**
 - Remote access (feature 26) reuses the same LAN path through the VPN; there
   is no cloud relay and no third-party account.
 - Port forwarding / UPnP / DMZ controls (feature 18) widen exposure, so the
@@ -63,3 +71,13 @@ aspirations; the scaffold already enforces the ones marked **[enforced]**.
   boundary against a determined attacker.
 - Automation and alerts only run while the app (or a future home agent) is
   alive; the UI must say so instead of implying 24/7 coverage.
+
+## Build signing
+
+CI APKs are currently signed with the default debug keystore Expo/Gradle
+generates, because no release keystore secret exists yet. That is fine for
+personal installation and in-place updates while the key is unchanged.
+Before public distribution: create a release keystore, store it (base64)
+plus its passwords as GitHub Actions secrets, wire the signing config in
+the workflow, and note that switching keys forces an uninstall/reinstall
+for existing installs. Never commit a keystore or its passwords to git.

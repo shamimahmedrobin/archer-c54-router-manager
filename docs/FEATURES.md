@@ -5,16 +5,17 @@ Source of truth in code: `src/features/featureCatalog.ts` (tests enforce exactly
 
 **Source** = where the capability comes from: `router` (C54 firmware), `app` (implemented in this app),
 `verify` (believed to exist, must be confirmed on the real firmware).
-**Status** = `demo` (works against mock data), `protocol-verify` (designed, waiting on read-only
-protocol verification), `planned` (designed, not built yet). No router write is enabled until its
+**Status** = `app-ready` (app-side part built and usable today), `protocol-verify` (designed,
+waiting on read-only protocol verification), `planned` (designed, not built yet).
+The app contains no fictional data; unbuilt/unverified features show honest empty states. No router write is enabled until its
 capability is verified — see [PROTOCOL_DISCOVERY.md](PROTOCOL_DISCOVERY.md) and [SECURITY.md](SECURITY.md).
 
 | # | Feature | Category | Source | Risk | Status | Notes |
 |---|---------|----------|--------|------|--------|-------|
-| 1 | Secure login, router detection, PIN/biometric lock (`secure-login`) | Dashboard & Devices | app | medium | demo | Password lives only in expo-secure-store; biometric gate via expo-local-authentication. |
+| 1 | Secure login, router detection, PIN/biometric lock (`secure-login`) | Dashboard & Devices | app | medium | app-ready | Host probe + password saved only in expo-secure-store; actual login waits on protocol verification. |
 | 2 | Live dashboard: internet state, WAN IP, connection type, firmware (`live-dashboard`) | Dashboard & Devices | router | low | protocol-verify | Read-only; first capability to verify during protocol discovery. |
 | 3 | Connected devices: name, IP, MAC, band/LAN, connected time (`connected-devices`) | Dashboard & Devices | router | low | protocol-verify | Read-only device list from the firmware. |
-| 4 | Device identity: custom name, icon, owner/group (`device-identity`) | Dashboard & Devices | app | low | demo | Stored locally on the phone, keyed by MAC. |
+| 4 | Device identity: custom name, icon, owner/group (`device-identity`) | Dashboard & Devices | app | low | planned | Stored locally on the phone, keyed by MAC; needs the verified device list first. |
 | 5 | New/unknown device alerts and join/leave history (`device-alerts-history`) | Dashboard & Devices | app | low | planned | Needs periodic polling; reliable only while the app or a home agent runs. |
 | 6 | Router reboot with confirmation (`reboot`) | Dashboard & Devices | router | destructive | protocol-verify | Always requires explicit confirmation; expect a temporary outage. |
 | 7 | Main Wi-Fi settings for 2.4 GHz and 5 GHz (`main-wifi-settings`) | Wi-Fi | router | high | protocol-verify | Changing SSID/password disconnects clients; snapshot + confirm required. |
@@ -34,7 +35,7 @@ capability is verified — see [PROTOCOL_DISCOVERY.md](PROTOCOL_DISCOVERY.md) an
 | 21 | IPTV/VLAN and IGMP settings (`iptv-vlan`) | Advanced Network | router | destructive | protocol-verify | Wrong VLAN tags can break the WAN; last write feature to enable. |
 | 22 | Speed and ping tests with history (`speed-ping-tests`) | Smart Features | app | low | planned | Measured from the phone, clearly labelled as such. |
 | 23 | Internet outage log (`outage-log`) | Smart Features | app | low | planned | Built from polling history; gaps when the app is closed are shown honestly. |
-| 24 | Backup snapshots and change log (`backup-change-log`) | Smart Features | app | low | demo | Snapshot types + safety hooks exist; restore depends on verified writes. |
+| 24 | Backup snapshots and change log (`backup-change-log`) | Smart Features | app | low | planned | Snapshot types + safety hooks exist; snapshots need verified reads, restore needs verified writes. |
 | 25 | Automation rules (`automation-rules`) | Smart Features | app | high | planned | Runs only while the app/home agent is alive; never silently. |
 | 26 | Remote access through private VPN and multi-router profiles (`remote-access-multi-router`) | Smart Features | app | high | planned | Tailscale/VPN only. The admin UI is never exposed to the internet. |
 

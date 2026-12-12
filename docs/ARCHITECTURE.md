@@ -9,7 +9,7 @@ no backend, no account, and no cloud copy of router data or credentials.
 ┌──────────────────────────────────────────────────────────────┐
 │ UI (App.tsx, src/ui)                                         │
 │ 6 tabs: Dashboard · Devices · Wi-Fi · Controls · Advanced ·  │
-│ Activity/Settings. Dark theme, demo banner until verified.   │
+│ Activity. Dark theme; real setup flow + empty states.        │
 ├──────────────────────────────────────────────────────────────┤
 │ Feature catalog (src/features/featureCatalog.ts)             │
 │ The 26 agreed features with source, risk and status.         │
@@ -21,8 +21,7 @@ no backend, no account, and no cloud copy of router data or credentials.
 ├──────────────────────────────────────────────────────────────┤
 │ RouterClient contract (src/router/RouterClient.ts)           │
 │ Reads + safety-gated writes for every feature group.         │
-│   ├─ MockRouterClient — in-memory demo data (today)          │
-│   └─ ArcherC54Client — real adapter, safe stub (today)       │
+│   └─ ArcherC54Client — real adapter, safe stub + LAN probe   │
 ├──────────────────────────────────────────────────────────────┤
 │ Safety policy (src/router/safety.ts)                         │
 │ Read-only default → per-capability verification →            │
@@ -36,9 +35,11 @@ no backend, no account, and no cloud copy of router data or credentials.
 
 ## Key decisions
 
-1. **One `RouterClient` contract, two implementations.** Screens never know
-   whether data is demo or real; swapping the mock for the verified adapter
-   must not change the UI. Demo data is always labelled in the UI.
+1. **One `RouterClient` contract, one real implementation.** There is no
+   fictional data and no fake backend: screens show only observed facts (probe
+   result, saved-password state) and honest empty states until a verified
+   session exists. Implementing verified reads later must not change the
+   screens' contract.
 2. **Capability-by-capability enablement.** Each feature id doubles as a
    capability id. A write is allowed only when that capability is in the
    client's `verifiedCapabilities` set — verification is per feature, per
@@ -75,3 +76,17 @@ User taps "Block device"
 Expo SDK 58 · React Native 0.88.2 (SDK-bundled) · React 19.3 · TypeScript
 (strict) · Vitest for unit tests. Android is the primary target; iOS is kept
 compiling but secondary.
+
+## Builds & versioning
+
+`.github/workflows/android.yml` builds the Android APK on every push to
+`main` (and on manual dispatch): tests + typecheck, `expo prebuild`, Gradle
+`assembleRelease`, then a GitHub Release with the APK and its SHA256
+checksum. Versions are automatic and always increase per run —
+`versionCode = 1000 + github.run_number`,
+`versionName = <major.minor from package.json>.<github.run_number>`
+(`scripts/version.cjs`, consumed by `app.config.js` via
+`APP_VERSION_NAME`/`APP_VERSION_CODE`). No version-bump commit is made, so
+CI cannot trigger itself. Local builds default to package.json's version
+with versionCode 1. CI signing currently uses the default debug keystore;
+a release keystore secret is required before public distribution.
